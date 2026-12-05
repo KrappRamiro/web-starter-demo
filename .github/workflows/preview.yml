@@ -68,7 +68,9 @@ jobs:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
 
       # Lighthouse thresholds live in lighthouserc.json: accessibility, best
-      # practices and SEO must score 1.0.
+      # practices and SEO must score 1.0, performance 0.9 (desktop). The
+      # is-crawlable audit is skipped: Cloudflare sends X-Robots-Tag noindex
+      # on every Preview, so it would always fail there.
       - name: Lighthouse
         run: npx --yes @lhci/cli@0.16.1 autorun --collect.url="$PREVIEW_URL"
         env:
