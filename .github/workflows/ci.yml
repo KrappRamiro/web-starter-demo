@@ -29,17 +29,10 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Every Cloudflare resource is declared in OpenTofu. The adapter can add
-      # bindings by itself (sessions KV, Images), so only ASSETS and the
-      # site's own vars may appear.
+      # Every Cloudflare resource is declared in OpenTofu: only ASSETS and the
+      # site's own vars may appear (scripts/check-bindings.mjs).
       - name: Check Worker bindings
-        run: |
-          npx wrangler deploy --dry-run 2>&1 | tee dry-run.txt
-          if grep -E '^env\.' dry-run.txt | grep -vE '^env\.(ASSETS)[ ]'; then
-            echo "Unexpected binding in the Worker" >&2
-            exit 1
-          fi
-          grep -q '^env\.ASSETS' dry-run.txt
+        run: npm run check:bindings
 
       - name: Unit tests
         run: npm run test:run

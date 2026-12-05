@@ -29,7 +29,7 @@ test("the CSP lets the Cloudflare analytics beacon load and report", async ({
   expect(csp).toMatch(
     /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/,
   );
-  expect(csp).toMatch(/connect-src 'self'/);
+  expect(csp).toMatch(/connect-src[^;]*https:\/\/cloudflareinsights\.com/);
 });
 
 test("every page sends the security headers", async ({ request }) => {
@@ -40,6 +40,8 @@ test("every page sends the security headers", async ({ request }) => {
         value,
       );
     }
+    // Keeps Cloudflare from injecting scripts the CSP would block.
+    expect(response.headers()["cache-control"], path).toMatch(/no-transform/);
   }
 });
 

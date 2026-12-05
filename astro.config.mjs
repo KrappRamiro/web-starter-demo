@@ -21,9 +21,9 @@ export default defineConfig({
   fonts,
   integrations: [sitemap()],
   // Astro writes a Content-Security-Policy <meta> tag on every page, with
-  // hashes for its own scripts and styles. Cloudflare injects the Web
-  // Analytics beacon on proxied sites, a script Astro does not know: its
-  // origin is allowed here, and it reports to /cdn-cgi/rum on this domain.
+  // hashes for its own scripts and styles. The Web Analytics beacon
+  // (src/layouts/Base.astro) loads from static.cloudflareinsights.com and
+  // reports to cloudflareinsights.com, so both origins are allowed here.
   security: {
     csp: {
       scriptDirective: {
@@ -33,7 +33,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' https: data:",
         "font-src 'self'",
-        "connect-src 'self'",
+        "connect-src 'self' https://cloudflareinsights.com",
         "base-uri 'self'",
         "form-action 'self'",
       ],

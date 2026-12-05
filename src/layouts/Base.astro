@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import SocialMeta from "../components/SocialMeta.astro";
 import { FONT_VARIABLES } from "../design.generated";
+import analytics from "../analytics.json";
 import "../styles/tokens.css";
 import "../styles/base.css";
 
@@ -13,6 +14,11 @@ interface Props {
 }
 
 const { title, description, card } = Astro.props;
+// Web Analytics token from `tf-analytics` (infra/README.md). Empty until the
+// site exists on Cloudflare, so local builds and tests load no beacon.
+const beacon = analytics.token
+  ? JSON.stringify({ token: analytics.token })
+  : undefined;
 ---
 
 <!doctype html>
@@ -47,6 +53,14 @@ const { title, description, card } = Astro.props;
     {FONT_VARIABLES.map((cssVariable) => (
       <Font cssVariable={cssVariable} preload />
     ))}
+    {beacon && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={beacon}
+      />
+    )}
   </head>
   <body>
     <slot />

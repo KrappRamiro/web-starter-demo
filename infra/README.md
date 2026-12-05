@@ -6,11 +6,14 @@ Cloudflare dashboard. The code of the Worker is uploaded by `wrangler deploy`
 (`.github/workflows/deploy.yml`); OpenTofu only creates the empty Worker and
 its domains.
 
-| Resource                                | What for                                                          |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| `cloudflare_worker.site`                | The Worker `web-starter-demo` (name, observability, Preview URLs) |
-| `cloudflare_workers_custom_domain.site` | `starter-demo.krapp.dev` points to the Worker                     |
-| `cloudflare_web_analytics_site.site`    | Cookieless Web Analytics, beacon injected by Cloudflare           |
+Resources (a list, not a table: table columns pad to the longest cell, so
+every rename would reformat the whole table and conflict on `copier update`):
+
+- `cloudflare_worker.site`: the Worker `web-starter-demo` (name,
+  observability, Preview URLs).
+- `cloudflare_workers_custom_domain.site`: `starter-demo.krapp.dev` points to the Worker.
+- `cloudflare_web_analytics_site.site`: cookieless Web Analytics for this
+  hostname; the site loads the beacon itself.
 
 State: R2 bucket `krapp-tofu-state`, key `sites/web-starter-demo/terraform.tfstate`,
 created once per account by `bootstrap/` in the web-starter repo. Commit
@@ -29,10 +32,13 @@ export R2_ACCESS_KEY_ID="..."       # R2 > Manage API tokens > Object Read & Wri
 export R2_SECRET_ACCESS_KEY="..."
 ```
 
-Token permissions: Account > Workers Scripts > Edit, Account > Workers R2
-Storage > Edit, Account > Account Settings > Read, Zone > Zone > Read, Zone >
-DNS > Edit, Zone > Workers Routes > Edit, for the zone `krapp.dev`. If `tofu apply` answers 403 on the Web Analytics site, the
-API error names the missing permission: add it to the token.
+Token permissions, for the zone `krapp.dev`:
+
+- Account: Workers Scripts Edit, Workers R2 Storage Edit, Account Settings
+  Edit. Cloudflare has no permission named after Web Analytics; its API
+  answers 403 "Authentication error" until the token has Account Settings
+  Edit.
+- Zone: Zone Read, DNS Edit, Workers Routes Edit.
 
 R2 speaks the S3 protocol and OpenTofu's `s3` backend reads the standard
 `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` names; `.envrc.local` maps
@@ -65,7 +71,10 @@ so `wrangler deploy` uploads to that same Worker and nothing needs importing.
 
 3. **Upload the code:** `direnv exec . npm run deploy`
 
-4. **Domains and analytics:** `direnv exec . bash -c 'cd infra && tofu apply'`
+4. **Domains and analytics:** `direnv exec . bash -c 'cd infra && tofu apply'`,
+   then `direnv exec . tf-analytics` and commit `src/analytics.json`. The
+   token is public (it ends up in every page); until it is there, pages load
+   no beacon.
 
 5. **The plan must come back empty:** `direnv exec . tf-plan`. If it shows
    attributes Wrangler manages, add them to `lifecycle.ignore_changes` in
@@ -78,10 +87,11 @@ From then on, every push to `main` with green CI deploys.
 
 ## Things that already exist
 
-- **Web Analytics keeps one site per zone.** If `krapp.dev` already has one,
-  `tofu apply` fails: import it instead,
-  `tofu import cloudflare_web_analytics_site.site '<account_id>/<site_tag>'`
-  (site tag from `GET /accounts/<id>/rum/site_info/list`).
+- **A Web Analytics site for `starter-demo.krapp.dev` made in the dashboard**: import
+  it, `tofu import cloudflare_web_analytics_site.site '<account_id>/<site_tag>'`
+  (site tag from `GET /accounts/<id>/rum/site_info/list`). A zone-wide site
+  with automatic setup injects its beacon too; `no-transform` blocks that, so
+  it only stops counting this site.
 - **A Worker created outside OpenTofu**: import it with
   `tofu import cloudflare_worker.site '<account_id>/<worker_id>'` (worker id
   from `GET /accounts/<id>/workers/workers`), then continue with step 4.

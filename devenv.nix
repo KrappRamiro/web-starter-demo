@@ -33,6 +33,14 @@
       exec = "cd infra && tofu apply";
       description = "Apply infra changes";
     };
+    tf-analytics = {
+      exec = ''
+        token="$(cd infra && tofu output -raw analytics_token)"
+        printf '{ "token": "%s" }\n' "$token" > src/analytics.json
+        echo "src/analytics.json written: commit it"
+      '';
+      description = "Copy the Web Analytics token into the site";
+    };
   };
 
   enterShell = ''

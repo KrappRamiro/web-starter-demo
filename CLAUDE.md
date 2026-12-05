@@ -136,6 +136,17 @@ Each one cost time once in a site built this way. Site-specific traps go in
 - Static pages do not run middleware at request time: their headers come
   from `public/_headers`, on-demand pages get the same ones from
   `src/middleware.ts`.
+- In `public/_headers`, a header set by two matching rules is joined with a
+  comma (`max-age=0, ..., max-age=31536000, immutable`). A `Cache-Control`
+  under `/*` needs `! Cache-Control` in the more specific rule. It also stops
+  the adapter from adding its own `/_astro/*` immutable rule.
+- A CSP console error about an inline script that calls
+  `/cdn-cgi/challenge-platform/` only in production comes from the zone's
+  Bot Fight Mode (JavaScript Detections), not from the site. Keep
+  `no-transform` in every page's `Cache-Control`
+  (`src/lib/security-headers.ts`): it stops that injection. It also stops
+  Web Analytics' automatic setup, so the beacon is a script tag in
+  `Base.astro`, fed by `src/analytics.json`.
 - Satori (the link preview cards) sizes boxes as content-box: keep
   `boxSizing: "border-box"` on padded boxes or the last line leaves the
   image.
@@ -152,7 +163,10 @@ Each one cost time once in a site built this way. Site-specific traps go in
 
 **Template updates**
 
-- `copier update` leaves conflicts as `<<<<<<<` markers inside files. Files
+- `copier update` leaves conflicts as `<<<<<<<` markers inside files. A
+  conflict in a template file the site never edited comes from formatting
+  (sites made before web-starter v0.1.2): keep the "after updating" side,
+  then `npx prettier --write .`. Files
   the site owns (`docs/`, `DESIGN.md`, `src/og-cards.json`, the card design,
   the home page, the lockfile) are never overwritten, but if one is deleted,
   the next update creates it again: keep an empty file to drop one.

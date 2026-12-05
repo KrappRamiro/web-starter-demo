@@ -10,6 +10,7 @@
     "build": "npm run og && astro build",
     "preview": "astro preview",
     "deploy": "npm run build && wrangler deploy",
+    "check:bindings": "node scripts/check-bindings.mjs",
     "typecheck": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",
