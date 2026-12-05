@@ -22,6 +22,10 @@ terraform {
     skip_region_validation      = true
     skip_requesting_account_id  = true
     skip_s3_checksum            = true
+
+    # R2 honors conditional writes, so the state lock works (bootstrap/README.md
+    # in web-starter).
+    use_lockfile = true
   }
 }
 

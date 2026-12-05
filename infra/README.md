@@ -103,3 +103,9 @@ From then on, every push to `main` with green CI deploys.
 - **Take the site offline:** remove the domains without touching the Worker:
   `tofu destroy -target=cloudflare_workers_custom_domain.site`.
   `tofu apply` brings it back.
+
+## After a template update
+
+If `copier update` changed the `backend` block in `providers.tf`, OpenTofu
+refuses to run until it is initialized again:
+`direnv exec . tf-init -reconfigure`. The state stays where it is.
