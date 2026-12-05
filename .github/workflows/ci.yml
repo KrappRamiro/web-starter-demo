@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    name: Typecheck, lint, format, design lint, build, unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check (typecheck, format, lint, DESIGN.md)
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      # Every Cloudflare resource is declared in OpenTofu. The adapter can add
+      # bindings by itself (sessions KV, Images), so only ASSETS and the
+      # site's own vars may appear.
+      - name: Check Worker bindings
+        run: |
+          npx wrangler deploy --dry-run 2>&1 | tee dry-run.txt
+          if grep -E '^env\.' dry-run.txt | grep -vE '^env\.(ASSETS)[ ]'; then
+            echo "Unexpected binding in the Worker" >&2
+            exit 1
+          fi
+          grep -q '^env\.ASSETS' dry-run.txt
+
+      - name: Unit tests
+        run: npm run test:run
+
+  e2e:
+    name: E2E and visual tests (Playwright in devenv)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Playwright runs inside devenv, with the same Nix-built Chromium as on
+      # the developer's machine, so screenshots compare equal.
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
+
+      - name: Install dependencies
+        run: devenv shell -- npm ci
+
+      - name: E2E tests
+        run: devenv shell -- npm run test:e2e
+
+      - name: Visual regression
+        run: |
+          if [ -d e2e/visual.spec.ts-snapshots ]; then
+            devenv shell -- npm run test:visual
+          else
+            echo "::notice::No visual baselines yet. Create them with npm run test:visual -- --update-snapshots and commit e2e/visual.spec.ts-snapshots/."
+          fi
+
+      - name: Upload Playwright traces and diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

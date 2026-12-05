@@ -1,0 +1,54 @@
+---
+import { Font } from "astro:assets";
+import SocialMeta from "../components/SocialMeta.astro";
+import { FONT_VARIABLES } from "../design.generated";
+import "../styles/tokens.css";
+import "../styles/base.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Key of the page's link preview card in src/og-cards.json. */
+  card: string;
+}
+
+const { title, description, card } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <SocialMeta title={title} description={description} card={card} />
+    <!-- Remote images can fail (404, blocked hotlink). Remove a broken one so
+         no broken-image icon shows, or swap in data-fallback-src when the
+         image names one. Image errors do not bubble, so this listens in the
+         capture phase, before any image is parsed. Astro hashes this script
+         into the page's CSP. -->
+    <script is:inline>
+      window.addEventListener(
+        "error",
+        (event) => {
+          const img = event.target;
+          if (!(img instanceof HTMLImageElement)) return;
+          const fallback = img.dataset.fallbackSrc;
+          if (fallback && img.src !== new URL(fallback, location.href).href) {
+            img.src = fallback;
+          } else {
+            img.remove();
+          }
+        },
+        true,
+      );
+    </script>
+    {FONT_VARIABLES.map((cssVariable) => (
+      <Font cssVariable={cssVariable} preload />
+    ))}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

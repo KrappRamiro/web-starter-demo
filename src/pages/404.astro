@@ -1,0 +1,21 @@
+---
+// Every unknown path gets this page with status 404. On a fully static site
+// the asset layer serves it (`assets.not_found_handling` in wrangler.jsonc);
+// once a page renders on demand, the Worker does, and that setting must go,
+// or it answers 404 before on-demand pages reach the Worker. Design this page
+// with the rest of the site: a bare 404 looks unfinished.
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Página no encontrada"
+  description="Esta página no existe."
+  card="404"
+>
+  <main>
+    <h1>Esta página no existe</h1>
+    <p>
+      <a href="/">Volver al inicio</a>
+    </p>
+  </main>
+</Base>

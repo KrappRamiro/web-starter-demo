@@ -1,0 +1,10 @@
+{
+  "home": {
+    "title": "web-starter-demo",
+    "subtitle": "Sitio en construcción"
+  },
+  "404": {
+    "title": "Esta página no existe",
+    "subtitle": "web-starter-demo"
+  }
+}

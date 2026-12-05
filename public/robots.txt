@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://starter-demo.krapp.dev/sitemap-index.xml

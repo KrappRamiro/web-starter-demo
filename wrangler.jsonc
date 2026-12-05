@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "web-starter-demo",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  // A fully static site has no on-demand route, so nothing but the asset
+  // layer answers unknown paths: this serves the designed 404 page. Remove it
+  // the day a page sets `prerender = false`, or that page answers 404 too.
+  "assets": { "not_found_handling": "404-page" },
+  "env": {
+    // Only for e2e tests: build with CLOUDFLARE_ENV=e2e.
+    "e2e": {},
+  },
+}
