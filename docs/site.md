@@ -17,3 +17,5 @@ visitor. Details in `docs/contexto.md`.
 
 Learned while building this site. Each one cost time once. Every session adds
 to this list when something costs time that the code does not explain.
+
+- Demo: PR de prueba para el preview y Lighthouse.
